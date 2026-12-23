@@ -3,6 +3,7 @@ import { nextTime } from '../lib/session'
 import type { Meal, Plan } from '../lib/types'
 import { FoodTag } from './FoodTag'
 import { summary } from './MealScreen'
+import { Turkey } from './Turkey'
 import { Timeline } from './Timeline'
 
 export function PlanScreen({ meal, setMeal, plan, onStart, onMeal }: {
@@ -10,7 +11,7 @@ export function PlanScreen({ meal, setMeal, plan, onStart, onMeal }: {
 }) {
   const now = useNow(10000)
   if (!meal.items.length)
-    return <section className="empty"><h1>No plan yet</h1><p>Add your meat and trimmings first.</p><button className="primary" onClick={onMeal}>Go to meal</button></section>
+    return <section className="empty"><Turkey mood="asleep" /><h1>No plan yet</h1><p>Add your meat and trimmings first.</p><button className="primary" onClick={onMeal}>Go to meal</button></section>
 
   const serveAt = nextTime(meal.serveTime, now)
   const first = serveAt + plan.events[0].t * 60000

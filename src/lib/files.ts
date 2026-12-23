@@ -4,6 +4,7 @@ import type { Item, Meal, Oven, OvenType } from './types'
 export interface SavedMeal { id: string; name: string; savedAt: string; meal: Meal }
 
 export const toFile = (name: string, meal: Meal) =>
+  // 'roast-timer' was the app's first name; it stays so older files still open
   JSON.stringify({ app: 'roast-timer', version: 1, name, savedAt: new Date().toISOString(), meal }, null, 2)
 
 type Raw = Record<string, unknown>
@@ -18,10 +19,10 @@ const type = (v: unknown): OvenType => (v === 'fan' ? 'fan' : 'conventional')
 /** Reads a saved meal file. Every value is checked, so an edited or damaged file can't break the planner. */
 export function fromFile(source: string): { name: string; meal: Meal } {
   let file: Raw
-  try { file = obj(JSON.parse(source)) } catch { throw new Error("That file couldn't be read. Choose a meal file saved from Roast Timer.") }
+  try { file = obj(JSON.parse(source)) } catch { throw new Error("That file couldn't be read. Choose a meal file saved from Wing It.") }
   const m = obj(file.meal)
-  if (file.app !== 'roast-timer' || !Array.isArray(m.items) || !Array.isArray(m.ovens)) throw new Error("That isn't a Roast Timer meal file.")
-  if (file.version !== 1) throw new Error('That file is from a newer version of Roast Timer. Reload the app and try again.')
+  if (file.app !== 'roast-timer' || !Array.isArray(m.items) || !Array.isArray(m.ovens)) throw new Error("That isn't a Wing It meal file.")
+  if (file.version !== 1) throw new Error("That file is from a newer version of Wing It. Reload the app and try again.")
 
   const used = new Set<string>()
   const id = (v: unknown) => {

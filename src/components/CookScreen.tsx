@@ -3,13 +3,14 @@ import { chime, clock, duration, enableSound, soundReady, useNow, useWakeLock } 
 import { delayFor, nowT, pending, pushBack, takeFromRest } from '../lib/session'
 import type { PlanEvent, Session } from '../lib/types'
 import { FoodTag } from './FoodTag'
+import { Turkey } from './Turkey'
 import { Timeline } from './Timeline'
 
 type Props = { session: Session | null; setSession: (s: Session | null) => void; onPlan: () => void }
 
 export function CookScreen({ session, setSession, onPlan }: Props) {
   if (!session)
-    return <section className="empty"><h1>Nothing cooking</h1><p>Check your plan, then start cooking from there.</p><button className="primary" onClick={onPlan}>Go to plan</button></section>
+    return <section className="empty"><Turkey mood="asleep" /><h1>Nothing cooking</h1><p>Check your plan, then start cooking from there.</p><button className="primary" onClick={onPlan}>Go to plan</button></section>
   return <Cooking session={session} setSession={setSession} />
 }
 
@@ -45,7 +46,7 @@ function Cooking({ session: s, setSession }: { session: Session; setSession: (s:
   const serve = s.plan.events.find(e => e.kind === 'serve')!
 
   if (!todo.length)
-    return <section className="empty"><h1>Dinner's ready</h1><p>Everything is done. Enjoy it.</p><button className="primary" onClick={() => setSession(null)}>Finish</button></section>
+    return <section className="empty"><Turkey /><h1>Dinner's ready</h1><p>Everything is done. Gobble it up.</p><button className="primary" onClick={() => setSession(null)}>Finish</button></section>
 
   const extend = (e: PlanEvent, extra: number) => {
     const n = delayFor(s, e, extra, now)
@@ -60,9 +61,9 @@ function Cooking({ session: s, setSession }: { session: Session; setSession: (s:
       {!awake && <p className="banner">This browser won't keep the screen on. Turn off auto-lock in your phone's settings while you cook.</p>}
 
       <section className={`now ${due.length ? 'due' : ''}`}>
-        <p className="time-now">Time now <time>{clock(now)}</time></p>
-        <p className="now-label">{due.length ? (t - due[0].t >= 1 ? `Due ${duration(t - due[0].t)} ago` : 'Do this now') : `Next step at ${at(current[0])}`}</p>
-        {!due.length && <p className="count" role="timer">{countdown(current[0].t - t)}</p>}
+        <div className="time-now"><Turkey mood={due.length ? 'panic' : 'happy'} /><p>Time now <time>{clock(now)}</time></p></div>
+        <p className="now-label">{due.length ? (t - due[0].t >= 1 ? `Due ${duration(t - due[0].t)} ago` : 'Gobble gobble! Do this now') : `Next step at ${at(current[0])}`}</p>
+        {!due.length && <p className="count" role="timer">{[...countdown(current[0].t - t)].map((c, i) => <span key={i} className={c === ':' ? 'colon' : ''}>{c}</span>)}</p>}
         <ul>
           {current.map(e => (
             <li key={e.id}>

@@ -1,13 +1,13 @@
 {
-  "name": "Roast Timer",
-  "short_name": "Roast Timer",
+  "name": "Wing It",
+  "short_name": "Wing It",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#1d3a2f",
-  "theme_color": "#1d3a2f",
+  "background_color": "#2ec4b6",
+  "theme_color": "#5a2a82",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    { "src": "gobble-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "gobble-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
   ]
 }

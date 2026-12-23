@@ -6,6 +6,7 @@ import type { Item, Meal, Oven, OvenType } from '../lib/types'
 import { Check, Choice, Num, Text } from './fields'
 import { SavedMeals } from './SavedMeals'
 import { ItemSheet } from './ItemSheet'
+import { Turkey } from './Turkey'
 import { Sheet } from './Sheet'
 
 export function summary(i: Item) {
@@ -49,7 +50,7 @@ export function MealScreen({ meal, setMeal, onPlan }: { meal: Meal; setMeal: (m:
   return (
     <>
       <header className="hero">
-        <h1>Roast Timer</h1>
+        <div className="brand"><Turkey /><div><h1>Wing It</h1><p>Roast dinner, without the flap.</p></div></div>
         <label>Ready to eat at
           <input type="time" value={meal.serveTime} onChange={e => e.target.value && patch({ serveTime: e.target.value })} />
         </label>

@@ -28,7 +28,7 @@ export function SavedMeals({ meal, setMeal }: { meal: Meal; setMeal: (m: Meal) =
   }
   const importFile = async (file: File) => {
     try {
-      if (file.size > 1_000_000) throw new Error("That file is too big to be a Roast Timer meal file.")
+      if (file.size > 1_000_000) throw new Error("That file is too big to be a Wing It meal file.")
       const r = fromFile(await file.text())
       load(r.name, r.meal)
     } catch (e) { setStatus((e as Error).message) }

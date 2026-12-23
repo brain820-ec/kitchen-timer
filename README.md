@@ -1,4 +1,4 @@
-# Roast Timer
+# Wing It
 
 Plans a roast dinner around your ovens, then walks you through it step by step. It runs in a phone browser, works offline after the first visit, and stores everything on the device.
 
