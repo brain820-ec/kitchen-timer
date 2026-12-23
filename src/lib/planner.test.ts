@@ -130,6 +130,21 @@ describe('planner', () => {
     expect(q.notices).toEqual([])
   })
 
+  it('makes gravy from granules without a hob ring, close to serving', () => {
+    const g = makeTrimming('gravy-granules')
+    const p = makePlan(meal([makeTrimming('peas'), g], { hobRings: 1 }))
+    expect(p.notices).toEqual([])
+    const [kettle, stir] = g.before.map(s => ev(p, `${g.id}:${s.id}`))
+    expect(stir.t).toBeGreaterThanOrEqual(kettle.t + 4)
+    expect(stir.t).toBeGreaterThanOrEqual(-10)
+  })
+
+  it('cooks frozen roast potatoes with no peeling, parboiling or hot fat', () => {
+    const f = makeTrimming('frozen-roasties')
+    const p = makePlan(meal([f]))
+    expect(p.events.filter(e => e.itemId).map(e => [e.kind, e.t])).toEqual([['in', -40], ['during', -20], ['out', 0]])
+  })
+
   it('handles an empty meal', () => expect(makePlan(meal([])).events.map(e => e.id)).toEqual(['serve']))
 
   it('scales time with temperature and weight', () => {

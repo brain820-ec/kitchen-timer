@@ -112,6 +112,8 @@ export const TRIMMINGS: TrimPreset[] = [
   { id: 'roasties', name: 'Roast potatoes', oven: [200, 70, 35], tolerance: 20, inLabel: 'Put the roast potato tin and fat in to heat', note: 'The time includes 10 minutes to heat the fat.',
     before: [prep('Peel and cut the potatoes', 15), boil('Parboil the potatoes', 15, 'Drain the potatoes and shake to rough them up', 30)],
     during: [{ label: 'Tip the potatoes into the hot fat', min: 10, from: 'start' }, { label: 'Turn the roast potatoes', min: 40, from: 'start' }] },
+  { id: 'frozen-roasties', name: 'Frozen roast potatoes', oven: [200, 40, 30], tolerance: 10, note: 'For roast potatoes you cooked earlier and froze. Cook straight from frozen, in one layer, until piping hot all the way through. For shop-bought ones, use the time on the packet.',
+    during: [{ label: 'Turn the frozen roast potatoes', min: 20, from: 'start' }] },
   { id: 'parsnips', name: 'Roast parsnips', oven: [200, 40, 20], tolerance: 20, before: [prep('Peel and cut the parsnips', 10)], during: [{ label: 'Turn the parsnips', min: 20, from: 'start' }] },
   { id: 'roast-carrots', name: 'Roast carrots', oven: [200, 40, 20], tolerance: 20, before: [prep('Peel and cut the carrots', 10)], during: [{ label: 'Turn the carrots', min: 20, from: 'start' }] },
   { id: 'yorkshires', name: 'Yorkshire puddings', oven: [220, 35, 30], tolerance: 0, locked: true, maxEarly: 0, inLabel: 'Put the Yorkshire tin and fat in to heat', note: "The time includes 10 minutes to heat the fat. Don't open the door once the batter is in.",
@@ -127,6 +129,9 @@ export const TRIMMINGS: TrimPreset[] = [
   { id: 'mash', name: 'Mashed potato', before: [prep('Peel and cut potatoes for mash', 10), boil('Boil the potatoes for mash', 25, 'Drain and mash the potatoes', 20)] },
   { id: 'redcabbage', name: 'Red cabbage', before: [prep('Shred the red cabbage', 10), boil('Simmer the red cabbage', 90, 'Take the red cabbage off the heat', 60, 5)] },
   { id: 'gravy', name: 'Gravy', before: [boil('Make the gravy', 10, 'Pour the gravy into a jug', 30, 5)] },
+  { id: 'gravy-granules', name: 'Gravy from granules', note: 'Made with a kettle, so it needs no hob ring. Check the packet for how much water to use.', before: [
+    { label: 'Boil the kettle for the gravy', place: 'prep', minutes: 4, handsOn: 1, canWait: 3 },
+    { label: 'Pour boiling water onto the gravy granules and stir', place: 'prep', minutes: 2, handsOn: 2, canWait: 8 }] },
   { id: 'breadsauce', name: 'Bread sauce', before: [boil('Make the bread sauce', 20, 'Take the bread sauce off the heat', 30, 5)] },
   { id: 'trim-oven', name: 'Something else (oven)', oven: [180, 30, 20] },
   { id: 'trim-hob', name: 'Something else (hob)', before: [boil('Cook on the hob', 15, 'Take it off the hob')] },

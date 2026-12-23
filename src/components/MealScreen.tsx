@@ -17,7 +17,11 @@ export function summary(i: Item) {
     const at = (o: OvenType) => i.stages.map(s => `${convertTemp(s.temp, i.basis, o)}°C`).join(' then ')
     bits.push(`${at('conventional')} conventional, ${at('fan')} fan`)
     bits.push(`${i.ovenPct}% of oven`)
-  } else bits.push(`Hob, ${duration(i.before.filter(s => s.place === 'hob').reduce((n, s) => n + s.minutes, 0))}`)
+  } else {
+    const total = (steps: Item['before']) => duration(steps.reduce((n, s) => n + s.minutes, 0))
+    const hob = i.before.filter(s => s.place === 'hob')
+    bits.push(hob.length ? `Hob, ${total(hob)}` : `No oven or hob, ${total(i.before)}`)
+  }
   return bits.join(' · ')
 }
 
