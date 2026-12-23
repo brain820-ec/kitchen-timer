@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { duration } from '../lib/device'
 import { MEATS, TRIMMINGS, makeMeat, makeTrimming, uid } from '../lib/presets'
-import type { Item, Meal, Oven } from '../lib/types'
+import { convertTemp } from '../lib/planner'
+import type { Item, Meal, Oven, OvenType } from '../lib/types'
 import { Check, Choice, Num, Text } from './fields'
 import { SavedMeals } from './SavedMeals'
 import { ItemSheet } from './ItemSheet'
@@ -13,7 +14,8 @@ export function summary(i: Item) {
   if (i.doneness) bits.push(i.doneness.toLowerCase())
   if (i.stages.length) {
     bits.push(duration(i.stages.reduce((n, s) => n + s.minutes, 0)))
-    bits.push(`${i.stages.map(s => `${s.temp}°C`).join(' then ')} ${i.basis}`)
+    const at = (o: OvenType) => i.stages.map(s => `${convertTemp(s.temp, i.basis, o)}°C`).join(' then ')
+    bits.push(`${at('conventional')} conventional, ${at('fan')} fan`)
     bits.push(`${i.ovenPct}% of oven`)
   } else bits.push(`Hob, ${duration(i.before.filter(s => s.place === 'hob').reduce((n, s) => n + s.minutes, 0))}`)
   return bits.join(' · ')

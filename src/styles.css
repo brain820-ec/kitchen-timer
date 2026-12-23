@@ -150,3 +150,5 @@ fieldset { border: 1px solid var(--line); border-radius: 12px; margin: 0 0 12px;
   .steps li { grid-template-columns: 14pt 48pt 1fr; padding: 5pt 0; break-inside: avoid; }
   .steps li::before { content: ''; width: 10pt; height: 10pt; margin-top: 2pt; border: 1pt solid #000; border-radius: 2pt; }
 }
+.equiv { grid-column: 1 / -1; margin-top: -8px; font-size: .92rem; font-weight: 600; color: var(--link); }
+.muted + .grid { margin-top: 14px; }

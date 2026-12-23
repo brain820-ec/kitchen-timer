@@ -81,6 +81,21 @@ describe('planner', () => {
     expect(setBasis(custom(200, 30, 30), 'fan').stages[0].temp).toBe(180)
   })
 
+  it('sets the fan oven exactly 20°C below conventional for every food', () => {
+    const [fan, conv] = defaultMeal().ovens
+    for (const i of [...MEATS.map(m => makeMeat(m.id)), ...TRIMMINGS.filter(t => t.oven).map(t => makeTrimming(t.id))])
+      for (const item of [i, setBasis(i, 'fan')]) {
+        const temps = (o: typeof fan) => makePlan(meal([item], { ovens: [o] })).placements[0].stages.map(s => s.temp)
+        expect(temps(fan)).toEqual(temps(conv).map(t => t - 20))
+      }
+  })
+
+  it('shows the temperature you entered when a converted one is changed', () => {
+    const a = custom(190, 40, 30), b = custom(180, 60, 30, { locked: true })
+    const p = makePlan(meal([a, b], { ovens: [defaultMeal().ovens[0]] }))
+    expect(ev(p, `${a.id}:in`).warn).toContain('170°C (190°C conventional) → 160°C')
+  })
+
   it('respects pinned ovens', () => {
     for (const o of defaultMeal().ovens)
       expect(makePlan(meal([custom(180, 30, 30, { pinnedOven: o.id })])).placements[0].ovenId).toBe(o.id)

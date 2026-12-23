@@ -5,6 +5,7 @@ const BEAM = 120
 const RELAXED_EARLY = 90
 const UNPLACED = 1000
 
+/** A fan oven runs 20°C lower than a conventional one for the same result. */
 export const convertTemp = (t: number, from: OvenType, to: OvenType) =>
   from === to ? t : from === 'conventional' ? t - 20 : t + 20
 
@@ -227,10 +228,10 @@ function buildEvents(items: Item[], placements: Placement[], ovens: Oven[], ring
   for (const p of placements) {
     const item = items.find(i => i.id === p.itemId)!
     const o = oven(p.ovenId), start = startOf(p), end = endOf(p), inId = `${item.id}:in`
-    const changed = p.stages.filter(s => s.temp !== s.baseTemp)
+    const changed = p.stages.map((s, i) => ({ ...s, entered: item.stages[i].temp })).filter(s => s.temp !== s.baseTemp)
     let warn: string | undefined
     if (changed.length) {
-      const from = changed.map(s => `${s.baseTemp}°C → ${s.temp}°C, ${s.end - s.start === s.baseMinutes ? `still ${s.baseMinutes}` : `${s.baseMinutes} → ${s.end - s.start}`} min`).join('; ')
+      const from = changed.map(s => `${s.baseTemp}°C${item.basis === o.type ? '' : ` (${s.entered}°C ${item.basis})`} → ${s.temp}°C, ${s.end - s.start === s.baseMinutes ? `still ${s.baseMinutes}` : `${s.baseMinutes} → ${s.end - s.start}`} min`).join('; ')
       warn = `Temperature changed: ${from}. ${item.coreTemp ? `The time is an estimate, so check the middle reaches ${item.coreTemp}°C.` : "Check it's done."}`
       notices.push({ level: 'adjust', itemId: item.id, text: `${item.name} in ${o.name}: ${from}. ${item.coreTemp ? `Check the middle reaches ${item.coreTemp}°C.` : 'Check it before serving.'}` })
     }

@@ -1,4 +1,5 @@
 import { meatPreset, reweigh, setBasis, uid } from '../lib/presets'
+import { convertTemp } from '../lib/planner'
 import type { During, Item, Oven, Step } from '../lib/types'
 import { Check, Choice, Num, Text } from './fields'
 import { Sheet } from './Sheet'
@@ -11,6 +12,7 @@ export function ItemSheet({ item, ovens, onChange, onRemove, onClose }: {
   const set = (p: Partial<Item>) => onChange({ ...item, ...p })
   const setStep = (id: string, p: Partial<Step>) => set({ before: item.before.map(s => (s.id === id ? { ...s, ...p } : s)) })
   const setDuring = (id: string, p: Partial<During>) => set({ during: item.during.map(d => (d.id === id ? { ...d, ...p } : d)) })
+  const other = item.basis === 'fan' ? 'conventional' : 'fan'
   const inOven = item.stages.length > 0
   const doneness = meatPreset(item.presetId)?.doneness
 
@@ -30,14 +32,16 @@ export function ItemSheet({ item, ovens, onChange, onRemove, onClose }: {
           <Choice label="Temperatures are for" value={item.basis} options={[['conventional', 'Conventional oven'], ['fan', 'Fan oven']]} onChange={b => onChange(setBasis(item, b))} />
           <Num label="Oven space used" unit="%" value={item.ovenPct} min={1} max={100} onChange={n => set({ ovenPct: int(n) })} />
         </div>
+        <p className="muted">A fan oven is set 20°C lower than a conventional one. The planner does this for you.</p>
         {item.stages.map((s, i) => (
           <div className="grid stage" key={i}>
             <Num label={i ? 'Then at' : 'Temperature'} unit="°C" value={s.temp} min={50} max={350} onChange={temp => set({ stages: item.stages.map((x, n) => (n === i ? { ...x, temp } : x)) })} />
             <Num label="For" unit="min" value={s.minutes} min={1} max={1440} onChange={n => set({ stages: item.stages.map((x, k) => (k === i ? { ...x, minutes: int(n) } : x)) })} />
+            <p className="equiv">{convertTemp(s.temp, item.basis, other)}°C in a {other} oven</p>
             {item.stages.length > 1 && <button className="text" onClick={() => set({ stages: item.stages.filter((_, n) => n !== i) })}>Remove this stage</button>}
           </div>
         ))}
-        {item.stages.length < 3 && <button className="text" onClick={() => set({ stages: [...item.stages, { temp: 200, minutes: 20 }] })}>Add a temperature change</button>}
+        {item.stages.length < 3 && <button className="text" onClick={() => set({ stages: [...item.stages, { temp: convertTemp(200, 'conventional', item.basis), minutes: 20 }] })}>Add a temperature change</button>}
       </>}
 
       {item.kind === 'meat' && <>
