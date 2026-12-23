@@ -28,10 +28,12 @@ interface MeatPreset {
   note?: string
   during?: Omit<During, 'id'>[]
   before?: Omit<Step, 'id'>[]
-  cook(kg: number, doneness?: string): { stages: Stage[]; pct: number; core?: number }
+  cook(kg: number, doneness?: string): { stages: Stage[]; core?: number }
 }
 
-const size = (kg: number, small: number, perKg: number) => Math.min(100, Math.max(20, Math.round((small + kg * perKg) / 5) * 5))
+// Starting points for oven space: a joint gets an oven to itself, a trimming gets a quarter.
+const MEAT_PCT = 100
+const TRIMMING_PCT = 25
 // Published bands overlap at their edges; never let a heavier bird get less time.
 const turkeyMin = (kg: number) =>
   r5(kg < 4.5 ? kg * 45 + 20 : kg <= 6.5 ? Math.max(222.5, kg * 40) : Math.max(260, kg * 35))
@@ -42,29 +44,29 @@ const uncover = (what: string): Omit<During, 'id'> => ({ label: `Take the foil o
 export const MEATS: MeatPreset[] = [
   { id: 'beef', name: 'Roast beef', defaultKg: 1.5, doneness: ['Rare', 'Medium', 'Well done'], defaultDoneness: 'Medium', baste: 30, rest: 30, carve: 10,
     before: [season('the beef')], note: "Rolled joints shouldn't be served rare.",
-    cook: (kg, d) => ({ stages: [{ temp: 240, minutes: 10 }, { temp: 180, minutes: r5(kg * 2 * ({ Rare: 15, Medium: 20, 'Well done': 25 }[d ?? 'Medium'] ?? 20)) }], pct: size(kg, 25, 10), core: { Rare: 50, Medium: 60, 'Well done': 70 }[d ?? 'Medium'] ?? 60 }) },
+    cook: (kg, d) => ({ stages: [{ temp: 240, minutes: 10 }, { temp: 180, minutes: r5(kg * 2 * ({ Rare: 15, Medium: 20, 'Well done': 25 }[d ?? 'Medium'] ?? 20)) }], core: { Rare: 50, Medium: 60, 'Well done': 70 }[d ?? 'Medium'] ?? 60 }) },
   { id: 'chicken', name: 'Roast chicken', defaultKg: 1.8, baste: 30, rest: 20, carve: 10, before: [season('the chicken')], during: [uncover('chicken')],
     note: 'Cover with foil until the last 30 minutes.',
-    cook: kg => ({ stages: [{ temp: 180, minutes: r5(kg * 45 + 20) }], pct: size(kg, 25, 10), core: 75 }) },
+    cook: kg => ({ stages: [{ temp: 180, minutes: r5(kg * 45 + 20) }], core: 75 }) },
   { id: 'turkey', name: 'Whole turkey', defaultKg: 5, baste: 45, rest: 45, carve: 15, before: [season('the turkey')], during: [uncover('turkey')],
     note: 'Must be fully thawed. Weigh it with any stuffing inside. Cover with foil until the last 30 minutes.',
-    cook: kg => ({ stages: [{ temp: 180, minutes: turkeyMin(kg) }], pct: size(kg, 35, 8), core: 75 }) },
+    cook: kg => ({ stages: [{ temp: 180, minutes: turkeyMin(kg) }], core: 75 }) },
   { id: 'crown', name: 'Turkey crown', defaultKg: 2.5, baste: 45, rest: 30, carve: 10, before: [season('the turkey crown')], during: [uncover('turkey crown')],
     note: 'Must be fully thawed. Cover with foil until the last 30 minutes.',
-    cook: kg => ({ stages: [{ temp: 180, minutes: turkeyMin(kg) }], pct: size(kg, 30, 8), core: 75 }) },
+    cook: kg => ({ stages: [{ temp: 180, minutes: turkeyMin(kg) }], core: 75 }) },
   { id: 'lamb', name: 'Leg of lamb', defaultKg: 2, doneness: ['Medium', 'Well done'], defaultDoneness: 'Medium', baste: 30, rest: 20, carve: 10, before: [season('the lamb')],
-    cook: (kg, d) => { const n = d === 'Well done' ? 30 : 25; return { stages: [{ temp: 180, minutes: r5(kg * 2 * n + n) }], pct: size(kg, 25, 10), core: d === 'Well done' ? 70 : 60 } } },
+    cook: (kg, d) => { const n = d === 'Well done' ? 30 : 25; return { stages: [{ temp: 180, minutes: r5(kg * 2 * n + n) }], core: d === 'Well done' ? 70 : 60 } } },
   { id: 'pork', name: 'Roast pork', defaultKg: 1.8, baste: 0, rest: 25, carve: 10, note: 'Dry the skin well. No basting, so the crackling stays crisp.',
     before: [{ label: 'Dry, score and salt the pork skin', place: 'prep', minutes: 10, handsOn: 10, canWait: 60 }],
-    cook: kg => ({ stages: [{ temp: 220, minutes: 30 }, { temp: 180, minutes: r5(kg * 60) }], pct: size(kg, 25, 10), core: 75 }) },
+    cook: kg => ({ stages: [{ temp: 220, minutes: 30 }, { temp: 180, minutes: r5(kg * 60) }], core: 75 }) },
   { id: 'gammon', name: 'Roast gammon', defaultKg: 2, baste: 0, rest: 20, carve: 10, during: [{ label: 'Score the gammon fat and brush on the glaze', min: 30, from: 'end' }],
-    cook: kg => ({ stages: [{ temp: 190, minutes: r5((kg / 0.45) * 20 + 20) }], pct: size(kg, 25, 8), core: 75 }) },
+    cook: kg => ({ stages: [{ temp: 190, minutes: r5((kg / 0.45) * 20 + 20) }], core: 75 }) },
   { id: 'duck', name: 'Roast duck', defaultKg: 2.2, baste: 0, rest: 20, carve: 10, note: 'Prick the skin all over first.', during: [{ label: 'Carefully pour the fat out of the duck tin', min: 45, from: 'start' }],
-    cook: kg => ({ stages: [{ temp: 200, minutes: r5(kg * 45) }], pct: size(kg, 25, 8), core: 75 }) },
+    cook: kg => ({ stages: [{ temp: 200, minutes: r5(kg * 45) }], core: 75 }) },
   { id: 'goose', name: 'Roast goose', defaultKg: 5, baste: 0, rest: 30, carve: 15, note: 'Use a deep tin: goose gives off a lot of fat.', during: [{ label: 'Carefully pour the fat out of the goose tin', min: 60, from: 'start' }],
-    cook: kg => ({ stages: [{ temp: 200, minutes: r5(kg * 35) }], pct: size(kg, 40, 8), core: 75 }) },
+    cook: kg => ({ stages: [{ temp: 200, minutes: r5(kg * 35) }], core: 75 }) },
   { id: 'meat-custom', name: 'Other meat', defaultKg: 1.5, baste: 30, rest: 20, carve: 10, note: 'Check the packet for time and temperature.',
-    cook: kg => ({ stages: [{ temp: 180, minutes: r5(kg * 45 + 20) }], pct: size(kg, 25, 10), core: 75 }) },
+    cook: kg => ({ stages: [{ temp: 180, minutes: r5(kg * 45 + 20) }], core: 75 }) },
 ]
 
 export const meatPreset = (id: string) => MEATS.find(m => m.id === id)
@@ -75,7 +77,7 @@ export function makeMeat(id: string): Item {
   const c = m.cook(m.defaultKg, m.defaultDoneness)
   return {
     id: uid(), presetId: m.id, name: m.name, kind: 'meat', weightKg: m.defaultKg, doneness: m.defaultDoneness,
-    basis: 'conventional', stages: c.stages, ovenPct: c.pct, coreTemp: c.core, basteEvery: m.baste, restMin: m.rest, carveMin: m.carve,
+    basis: 'conventional', stages: c.stages, ovenPct: MEAT_PCT, coreTemp: c.core, basteEvery: m.baste, restMin: m.rest, carveMin: m.carve,
     tolerance: 10, locked: false, pinnedOven: null, maxEarly: 30, before: withIds(m.before), during: withIds(m.during), note: m.note,
   }
 }
@@ -85,7 +87,7 @@ export function reweigh(item: Item, weightKg: number, doneness = item.doneness):
   const m = meatPreset(item.presetId)
   if (!m || !(weightKg > 0)) return { ...item, weightKg, doneness }
   const c = m.cook(weightKg, doneness)
-  return { ...item, weightKg, doneness, ovenPct: c.pct, coreTemp: c.core, stages: c.stages.map(s => ({ ...s, temp: convertTemp(s.temp, 'conventional', item.basis) })) }
+  return { ...item, weightKg, doneness, coreTemp: c.core, stages: c.stages.map(s => ({ ...s, temp: convertTemp(s.temp, 'conventional', item.basis) })) }
 }
 
 export function setBasis(item: Item, basis: OvenType): Item {
@@ -95,7 +97,7 @@ export function setBasis(item: Item, basis: OvenType): Item {
 interface TrimPreset {
   id: string
   name: string
-  oven?: [temp: number, minutes: number, pct: number]
+  oven?: [temp: number, minutes: number]
   tolerance?: number
   locked?: boolean
   maxEarly?: number
@@ -109,19 +111,20 @@ const prep = (label: string, minutes: number, canWait = 180): Omit<Step, 'id'> =
 const boil = (label: string, minutes: number, doneLabel: string, canWait = 15, handsOn = 2): Omit<Step, 'id'> => ({ label, doneLabel, place: 'hob', minutes, handsOn, canWait })
 
 export const TRIMMINGS: TrimPreset[] = [
-  { id: 'roasties', name: 'Roast potatoes', oven: [200, 70, 35], tolerance: 20, inLabel: 'Put the roast potato tin and fat in to heat', note: 'The time includes 10 minutes to heat the fat.',
+  { id: 'roasties', name: 'Roast potatoes', oven: [200, 70], tolerance: 20, inLabel: 'Put the roast potato tin and fat in to heat', note: 'The time includes 10 minutes to heat the fat.',
     before: [prep('Peel and cut the potatoes', 15), boil('Parboil the potatoes', 15, 'Drain the potatoes and shake to rough them up', 30)],
     during: [{ label: 'Tip the potatoes into the hot fat', min: 10, from: 'start' }, { label: 'Turn the roast potatoes', min: 40, from: 'start' }] },
-  { id: 'frozen-roasties', name: 'Frozen roast potatoes', oven: [200, 40, 30], tolerance: 10, note: 'For roast potatoes you cooked earlier and froze. Cook straight from frozen, in one layer, until piping hot all the way through. For shop-bought ones, use the time on the packet.',
+  { id: 'frozen-roasties', name: 'Frozen roast potatoes', oven: [200, 40], tolerance: 10, note: 'For roast potatoes you cooked earlier and froze. Cook straight from frozen, in one layer, until piping hot all the way through. For shop-bought ones, use the time on the packet.',
     during: [{ label: 'Turn the frozen roast potatoes', min: 20, from: 'start' }] },
-  { id: 'parsnips', name: 'Roast parsnips', oven: [200, 40, 20], tolerance: 20, before: [prep('Peel and cut the parsnips', 10)], during: [{ label: 'Turn the parsnips', min: 20, from: 'start' }] },
-  { id: 'roast-carrots', name: 'Roast carrots', oven: [200, 40, 20], tolerance: 20, before: [prep('Peel and cut the carrots', 10)], during: [{ label: 'Turn the carrots', min: 20, from: 'start' }] },
-  { id: 'yorkshires', name: 'Yorkshire puddings', oven: [220, 35, 30], tolerance: 0, locked: true, maxEarly: 0, inLabel: 'Put the Yorkshire tin and fat in to heat', note: "The time includes 10 minutes to heat the fat. Don't open the door once the batter is in.",
+  { id: 'parsnips', name: 'Roast parsnips', oven: [200, 40], tolerance: 20, before: [prep('Peel and cut the parsnips', 10)], during: [{ label: 'Turn the parsnips', min: 20, from: 'start' }] },
+  { id: 'roast-carrots', name: 'Roast carrots', oven: [200, 40], tolerance: 20, before: [prep('Peel and cut the carrots', 10)], during: [{ label: 'Turn the carrots', min: 20, from: 'start' }] },
+  { id: 'yorkshires', name: 'Yorkshire puddings', oven: [220, 35], tolerance: 0, locked: true, maxEarly: 0, inLabel: 'Put the Yorkshire tin and fat in to heat', note: "The time includes 10 minutes to heat the fat. Don't open the door once the batter is in.",
     before: [prep('Mix the Yorkshire batter and leave to stand', 5, 240)], during: [{ label: 'Pour the batter into the hot Yorkshire tin', min: 10, from: 'start' }] },
-  { id: 'stuffing', name: 'Stuffing', oven: [190, 30, 15], before: [prep('Mix and shape the stuffing', 10)] },
-  { id: 'pigs', name: 'Pigs in blankets', oven: [190, 35, 15], before: [prep('Wrap the pigs in blankets', 10)], during: [{ label: 'Turn the pigs in blankets', min: 20, from: 'start' }] },
-  { id: 'cauli', name: 'Cauliflower cheese', oven: [190, 30, 25], before: [boil('Boil the cauliflower and make the cheese sauce', 15, 'Put the cauliflower cheese in its dish', 120, 15)] },
-  { id: 'nutroast', name: 'Nut roast', oven: [180, 60, 20], before: [prep('Mix the nut roast', 15)] },
+  { id: 'frozen-yorkshires', name: 'Frozen Yorkshire puddings', oven: [200, 5], tolerance: 20, maxEarly: 5, note: 'For ready-cooked Yorkshires, shop-bought or your own. Cook straight from frozen until hot and crisp. Large ones take longer, so use the time on the packet if you have one.' },
+  { id: 'stuffing', name: 'Stuffing', oven: [190, 30], before: [prep('Mix and shape the stuffing', 10)] },
+  { id: 'pigs', name: 'Pigs in blankets', oven: [190, 35], before: [prep('Wrap the pigs in blankets', 10)], during: [{ label: 'Turn the pigs in blankets', min: 20, from: 'start' }] },
+  { id: 'cauli', name: 'Cauliflower cheese', oven: [190, 30], before: [boil('Boil the cauliflower and make the cheese sauce', 15, 'Put the cauliflower cheese in its dish', 120, 15)] },
+  { id: 'nutroast', name: 'Nut roast', oven: [180, 60], before: [prep('Mix the nut roast', 15)] },
   { id: 'carrots', name: 'Boiled carrots', before: [prep('Peel and slice the carrots', 5), boil('Boil the carrots', 15, 'Drain the carrots')] },
   { id: 'broccoli', name: 'Broccoli', before: [prep('Cut up the broccoli', 5), boil('Boil the broccoli', 10, 'Drain the broccoli', 10)] },
   { id: 'sprouts', name: 'Brussels sprouts', before: [prep('Trim the sprouts', 10), boil('Boil the sprouts', 12, 'Drain the sprouts', 10)] },
@@ -133,7 +136,7 @@ export const TRIMMINGS: TrimPreset[] = [
     { label: 'Boil the kettle for the gravy', place: 'prep', minutes: 4, handsOn: 1, canWait: 3 },
     { label: 'Pour boiling water onto the gravy granules and stir', place: 'prep', minutes: 2, handsOn: 2, canWait: 8 }] },
   { id: 'breadsauce', name: 'Bread sauce', before: [boil('Make the bread sauce', 20, 'Take the bread sauce off the heat', 30, 5)] },
-  { id: 'trim-oven', name: 'Something else (oven)', oven: [180, 30, 20] },
+  { id: 'trim-oven', name: 'Something else (oven)', oven: [180, 30] },
   { id: 'trim-hob', name: 'Something else (hob)', before: [boil('Cook on the hob', 15, 'Take it off the hob')] },
 ]
 
@@ -141,7 +144,7 @@ export function makeTrimming(id: string): Item {
   const t = TRIMMINGS.find(x => x.id === id)!
   return {
     id: uid(), presetId: t.id, name: t.name.replace(/ \((oven|hob)\)$/, ''), kind: 'trimming', basis: 'conventional',
-    stages: t.oven ? [{ temp: t.oven[0], minutes: t.oven[1] }] : [], ovenPct: t.oven?.[2] ?? 0,
+    stages: t.oven ? [{ temp: t.oven[0], minutes: t.oven[1] }] : [], ovenPct: t.oven ? TRIMMING_PCT : 0,
     basteEvery: 0, restMin: 0, carveMin: 0, tolerance: t.tolerance ?? 10, locked: t.locked ?? false, pinnedOven: null,
     maxEarly: t.maxEarly ?? 15, before: withIds(t.before), during: withIds(t.during), inLabel: t.inLabel, note: t.note,
   }

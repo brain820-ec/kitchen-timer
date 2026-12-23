@@ -145,11 +145,25 @@ describe('planner', () => {
     expect(p.events.filter(e => e.itemId).map(e => [e.kind, e.t])).toEqual([['in', -40], ['during', -20], ['out', 0]])
   })
 
+  it('puts frozen Yorkshires in for the last few minutes, with no batter or hot fat', () => {
+    const y = makeTrimming('frozen-yorkshires')
+    const p = makePlan(meal([y]))
+    expect(p.events.filter(e => e.itemId).map(e => [e.kind, e.t])).toEqual([['in', -5], ['out', 0]])
+  })
+
+  it('starts meats at 100% of the oven and trimmings at 25%, and keeps your own value when the weight changes', () => {
+    for (const m of MEATS) expect(makeMeat(m.id).ovenPct).toBe(100)
+    for (const t of TRIMMINGS) expect(makeTrimming(t.id).ovenPct).toBe(t.oven ? 25 : 0)
+    expect(reweigh({ ...makeMeat('beef'), ovenPct: 60 }, 3).ovenPct).toBe(60)
+  })
+
   it('handles an empty meal', () => expect(makePlan(meal([])).events.map(e => e.id)).toEqual(['serve']))
 
   it('scales time with temperature and weight', () => {
     expect(adjustMinutes(40, 190, 180)).toBe(45)
     expect(adjustMinutes(40, 180, 190)).toBeLessThan(40)
+    expect(adjustMinutes(5, 200, 180)).toBe(6)
+    expect(adjustMinutes(5, 200, 220)).toBe(4)
     let last = 0
     for (let kg = 1; kg < 10; kg += 0.1) {
       const t = reweigh(makeMeat('turkey'), kg).stages[0].minutes

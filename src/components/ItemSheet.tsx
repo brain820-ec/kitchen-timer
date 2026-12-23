@@ -24,7 +24,7 @@ export function ItemSheet({ item, ovens, onChange, onRemove, onClose }: {
         {item.kind === 'meat' && <Num label="Weight" unit="kg" step={0.1} min={0.2} max={20} value={item.weightKg ?? 1} onChange={kg => onChange(reweigh(item, kg))} />}
         {doneness && <Choice label="Cooked" value={item.doneness!} options={doneness.map(d => [d, d])} onChange={d => onChange(reweigh(item, item.weightKg!, d))} />}
       </div>
-      {item.kind === 'meat' && <p className="muted">Changing these resets the cooking times, temperatures and oven space.</p>}
+      {item.kind === 'meat' && <p className="muted">Changing these resets the cooking times and temperatures.</p>}
 
       {inOven && <>
         <h3>In the oven</h3>

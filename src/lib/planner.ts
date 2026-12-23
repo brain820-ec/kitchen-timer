@@ -14,7 +14,8 @@ export const convertTemp = (t: number, from: OvenType, to: OvenType) =>
 export function adjustMinutes(minutes: number, base: number, actual: number) {
   if (base === actual) return minutes
   const m = (minutes * (base - 60)) / (actual - 60)
-  return actual < base ? Math.ceil(m / 5) * 5 : Math.min(minutes, Math.max(5, Math.round(m / 5) * 5))
+  const step = minutes < 20 ? 1 : 5 // rounding a 5 minute item to 10 would burn it
+  return actual < base ? Math.ceil(m / step) * step : Math.min(minutes, Math.max(step, Math.round(m / step) * step))
 }
 
 /** Minutes an oven needs to move between two temperatures. */
