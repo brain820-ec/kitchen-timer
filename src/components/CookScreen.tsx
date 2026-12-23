@@ -60,6 +60,7 @@ function Cooking({ session: s, setSession }: { session: Session; setSession: (s:
       {!awake && <p className="banner">This browser won't keep the screen on. Turn off auto-lock in your phone's settings while you cook.</p>}
 
       <section className={`now ${due.length ? 'due' : ''}`}>
+        <p className="time-now">Time now <time>{clock(now)}</time></p>
         <p className="now-label">{due.length ? (t - due[0].t >= 1 ? `Due ${duration(t - due[0].t)} ago` : 'Do this now') : `Next step at ${at(current[0])}`}</p>
         {!due.length && <p className="count" role="timer">{countdown(current[0].t - t)}</p>}
         <ul>

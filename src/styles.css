@@ -95,6 +95,9 @@ fieldset { border: 1px solid var(--line); border-radius: 12px; margin: 0 0 12px;
 .now-line { position: absolute; top: 34px; bottom: 22px; width: 2px; background: var(--ink); }
 
 .now { background: var(--brand); color: var(--on-brand); padding: calc(28px + env(safe-area-inset-top)) 16px 24px; }
+.time-now { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid #ffffff30; }
+.time-now time { font-size: 1.7rem; line-height: 1.1; font-weight: 700; font-variant-numeric: tabular-nums; }
+.now.due .time-now { border-color: #0003; }
 .now-label { font-weight: 600; }
 .count { font-size: clamp(4.2rem, 25vw, 8rem); font-weight: 750; line-height: 1; letter-spacing: -.045em; font-variant-numeric: tabular-nums; margin: 6px 0 16px; }
 .now li { padding: 16px 0; border-top: 1px solid #ffffff30; }
