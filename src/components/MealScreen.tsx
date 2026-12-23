@@ -3,6 +3,7 @@ import { duration } from '../lib/device'
 import { MEATS, TRIMMINGS, makeMeat, makeTrimming, uid } from '../lib/presets'
 import type { Item, Meal, Oven } from '../lib/types'
 import { Check, Choice, Num, Text } from './fields'
+import { SavedMeals } from './SavedMeals'
 import { ItemSheet } from './ItemSheet'
 import { Sheet } from './Sheet'
 
@@ -68,6 +69,8 @@ export function MealScreen({ meal, setMeal, onPlan }: { meal: Meal; setMeal: (m:
         <Num label="Hob rings" value={meal.hobRings} min={1} max={10} onChange={n => patch({ hobRings: Math.round(n) })} />
       </section>
 
+      <SavedMeals meal={meal} setMeal={setMeal} />
+
       {meal.items.length > 0 && <div className="cta"><button className="primary" onClick={onPlan}>See the plan</button></div>}
 
       {adding && (
@@ -76,6 +79,10 @@ export function MealScreen({ meal, setMeal, onPlan }: { meal: Meal; setMeal: (m:
             {(adding === 'meat' ? MEATS : TRIMMINGS).map(p => (
               <li key={p.id}><button onClick={() => {
                 const it = adding === 'meat' ? makeMeat(p.id) : makeTrimming(p.id)
+                // A second one gets a number, so instructions say which is which.
+                const taken = (n: string) => meal.items.some(i => i.name === n)
+                const base = it.name
+                for (let n = 2; taken(it.name); n++) it.name = `${base} ${n}`
                 patch({ items: [...meal.items, it] })
                 if (adding === 'meat' || p.id.startsWith('trim-')) { setAdding(null); setOpen(it.id) }
               }}><b>{p.name}</b>{meal.items.some(i => i.presetId === p.id) && <small>Added</small>}</button></li>

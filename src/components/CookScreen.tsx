@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { chime, clock, duration, enableSound, soundReady, useNow, useWakeLock } from '../lib/device'
 import { delayFor, nowT, pending, pushBack, takeFromRest } from '../lib/session'
 import type { PlanEvent, Session } from '../lib/types'
+import { FoodTag } from './FoodTag'
 import { Timeline } from './Timeline'
 
 type Props = { session: Session | null; setSession: (s: Session | null) => void; onPlan: () => void }
@@ -64,7 +65,7 @@ function Cooking({ session: s, setSession }: { session: Session; setSession: (s:
         <ul>
           {current.map(e => (
             <li key={e.id}>
-              <h1>{e.title}</h1>
+              <FoodTag event={e} plan={s.plan} /><h1>{e.title}</h1>
               {e.detail && <p>{e.detail}</p>}
               {e.warn && <p className="warn">⚠ {e.warn}</p>}
               <div className="actions">
@@ -91,7 +92,7 @@ function Cooking({ session: s, setSession }: { session: Session; setSession: (s:
           {later.map((e, i) => (
             <li key={e.id} className={e.kind}>
               <time>{i && later[i - 1].t === e.t ? '' : at(e)}</time>
-              <div><b>{e.title}</b>{e.warn && <small className="warn">⚠ {e.warn}</small>}</div>
+              <div><FoodTag event={e} plan={s.plan} /><b>{e.title}</b>{e.kind === 'temp' && e.detail && <small>{e.detail}</small>}{e.warn && <small className="warn">⚠ {e.warn}</small>}</div>
             </li>
           ))}
         </ol>

@@ -74,7 +74,7 @@ export function ItemSheet({ item, ovens, onChange, onRemove, onClose }: {
           <button className="text" onClick={() => set({ before: item.before.filter(x => x.id !== s.id) })}>Remove step</button>
         </fieldset>
       ))}
-      <button className="text" onClick={() => set({ before: [...item.before, { id: uid(), label: 'New step', place: 'prep', minutes: 5, handsOn: 5, canWait: 60 }] })}>Add a step</button>
+      <button className="text" onClick={() => set({ before: [...item.before, { id: uid(), label: `Prepare ${item.name}`, place: 'prep', minutes: 5, handsOn: 5, canWait: 60 }] })}>Add a step</button>
 
       {inOven && <>
         <h3>While it's cooking</h3>

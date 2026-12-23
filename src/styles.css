@@ -115,3 +115,35 @@ fieldset { border: 1px solid var(--line); border-radius: 12px; margin: 0 0 12px;
 .tools button { flex: 1; }
 .banner { display: block; width: 100%; border: 0; border-radius: 0; background: var(--warn-bg); color: var(--warn); padding: 12px 16px; text-align: center; font-weight: 600; font-size: .94rem; }
 .now .all { width: 100%; min-height: 54px; background: none; border-color: currentColor; color: inherit; }
+.food { display: block; font-size: .85rem; font-weight: 700; color: var(--link); }
+.now .food { color: inherit; font-size: 1rem; margin-bottom: 2px; }
+.hero .small { margin-top: 14px; background: #ffffff1a; border-color: #ffffff50; color: inherit; }
+.save { display: flex; gap: 10px; margin-bottom: 12px; }
+.save input { flex: 1; min-width: 0; min-height: 48px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+.saved li { display: flex; }
+.saved .del { width: auto; color: var(--err); font-size: .9rem; }
+.tools.flush { padding: 12px 0 0; }
+.print-only { display: none; }
+
+@media screen { .steps .repeat { visibility: hidden; } }
+
+@media print {
+  @page { margin: 14mm; }
+  :root { color-scheme: light; --bg: #fff; --card: #fff; --ink: #000; --muted: #444; --line: #bbb; --link: #1f6248; --warn-bg: #fdf0cf; --warn: #5c3f00; --err-bg: #fbe0da; --err: #8c2412; --bar: #cfe0d5; }
+  * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  body { font-size: 11pt; }
+  main { max-width: none; padding: 0; }
+  nav, .cta, button, .no-print { display: none !important; }
+  .print-only { display: block; }
+  .hero { background: none; color: #000; padding: 0; }
+  section { padding: 14pt 0 0; }
+  h2 { break-after: avoid; }
+  .notice { margin: 8pt 0 0; padding: 6pt 9pt; break-inside: avoid; }
+  .print-food { columns: 2; column-gap: 20pt; }
+  .print-food li { break-inside: avoid; margin-bottom: 4pt; }
+  .timeline { overflow: visible; margin: 0; padding: 0; }
+  .timeline-in { min-width: 0 !important; }
+  .lane { break-inside: avoid; }
+  .steps li { grid-template-columns: 14pt 48pt 1fr; padding: 5pt 0; break-inside: avoid; }
+  .steps li::before { content: ''; width: 10pt; height: 10pt; margin-top: 2pt; border: 1pt solid #000; border-radius: 2pt; }
+}

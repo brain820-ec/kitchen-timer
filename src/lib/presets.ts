@@ -37,19 +37,19 @@ const turkeyMin = (kg: number) =>
   r5(kg < 4.5 ? kg * 45 + 20 : kg <= 6.5 ? Math.max(222.5, kg * 40) : Math.max(260, kg * 35))
 
 const season = (what: string): Omit<Step, 'id'> => ({ label: `Season ${what} and put it in its tin`, place: 'prep', minutes: 10, handsOn: 10, canWait: 30 })
-const uncover: Omit<During, 'id'> = { label: 'Take the foil off so the skin browns', min: 30, from: 'end' }
+const uncover = (what: string): Omit<During, 'id'> => ({ label: `Take the foil off the ${what} so the skin browns`, min: 30, from: 'end' })
 
 export const MEATS: MeatPreset[] = [
   { id: 'beef', name: 'Roast beef', defaultKg: 1.5, doneness: ['Rare', 'Medium', 'Well done'], defaultDoneness: 'Medium', baste: 30, rest: 30, carve: 10,
     before: [season('the beef')], note: "Rolled joints shouldn't be served rare.",
     cook: (kg, d) => ({ stages: [{ temp: 240, minutes: 10 }, { temp: 180, minutes: r5(kg * 2 * ({ Rare: 15, Medium: 20, 'Well done': 25 }[d ?? 'Medium'] ?? 20)) }], pct: size(kg, 25, 10), core: { Rare: 50, Medium: 60, 'Well done': 70 }[d ?? 'Medium'] ?? 60 }) },
-  { id: 'chicken', name: 'Roast chicken', defaultKg: 1.8, baste: 30, rest: 20, carve: 10, before: [season('the chicken')], during: [uncover],
+  { id: 'chicken', name: 'Roast chicken', defaultKg: 1.8, baste: 30, rest: 20, carve: 10, before: [season('the chicken')], during: [uncover('chicken')],
     note: 'Cover with foil until the last 30 minutes.',
     cook: kg => ({ stages: [{ temp: 180, minutes: r5(kg * 45 + 20) }], pct: size(kg, 25, 10), core: 75 }) },
-  { id: 'turkey', name: 'Whole turkey', defaultKg: 5, baste: 45, rest: 45, carve: 15, before: [season('the turkey')], during: [uncover],
+  { id: 'turkey', name: 'Whole turkey', defaultKg: 5, baste: 45, rest: 45, carve: 15, before: [season('the turkey')], during: [uncover('turkey')],
     note: 'Must be fully thawed. Weigh it with any stuffing inside. Cover with foil until the last 30 minutes.',
     cook: kg => ({ stages: [{ temp: 180, minutes: turkeyMin(kg) }], pct: size(kg, 35, 8), core: 75 }) },
-  { id: 'crown', name: 'Turkey crown', defaultKg: 2.5, baste: 45, rest: 30, carve: 10, before: [season('the turkey crown')], during: [uncover],
+  { id: 'crown', name: 'Turkey crown', defaultKg: 2.5, baste: 45, rest: 30, carve: 10, before: [season('the turkey crown')], during: [uncover('turkey crown')],
     note: 'Must be fully thawed. Cover with foil until the last 30 minutes.',
     cook: kg => ({ stages: [{ temp: 180, minutes: turkeyMin(kg) }], pct: size(kg, 30, 8), core: 75 }) },
   { id: 'lamb', name: 'Leg of lamb', defaultKg: 2, doneness: ['Medium', 'Well done'], defaultDoneness: 'Medium', baste: 30, rest: 20, carve: 10, before: [season('the lamb')],
@@ -57,7 +57,7 @@ export const MEATS: MeatPreset[] = [
   { id: 'pork', name: 'Roast pork', defaultKg: 1.8, baste: 0, rest: 25, carve: 10, note: 'Dry the skin well. No basting, so the crackling stays crisp.',
     before: [{ label: 'Dry, score and salt the pork skin', place: 'prep', minutes: 10, handsOn: 10, canWait: 60 }],
     cook: kg => ({ stages: [{ temp: 220, minutes: 30 }, { temp: 180, minutes: r5(kg * 60) }], pct: size(kg, 25, 10), core: 75 }) },
-  { id: 'gammon', name: 'Roast gammon', defaultKg: 2, baste: 0, rest: 20, carve: 10, during: [{ label: 'Score the fat and brush on the glaze', min: 30, from: 'end' }],
+  { id: 'gammon', name: 'Roast gammon', defaultKg: 2, baste: 0, rest: 20, carve: 10, during: [{ label: 'Score the gammon fat and brush on the glaze', min: 30, from: 'end' }],
     cook: kg => ({ stages: [{ temp: 190, minutes: r5((kg / 0.45) * 20 + 20) }], pct: size(kg, 25, 8), core: 75 }) },
   { id: 'duck', name: 'Roast duck', defaultKg: 2.2, baste: 0, rest: 20, carve: 10, note: 'Prick the skin all over first.', during: [{ label: 'Carefully pour the fat out of the duck tin', min: 45, from: 'start' }],
     cook: kg => ({ stages: [{ temp: 200, minutes: r5(kg * 45) }], pct: size(kg, 25, 8), core: 75 }) },
@@ -109,7 +109,7 @@ const prep = (label: string, minutes: number, canWait = 180): Omit<Step, 'id'> =
 const boil = (label: string, minutes: number, doneLabel: string, canWait = 15, handsOn = 2): Omit<Step, 'id'> => ({ label, doneLabel, place: 'hob', minutes, handsOn, canWait })
 
 export const TRIMMINGS: TrimPreset[] = [
-  { id: 'roasties', name: 'Roast potatoes', oven: [200, 70, 35], tolerance: 20, inLabel: 'Put a tin of fat in to heat', note: 'The time includes 10 minutes to heat the fat.',
+  { id: 'roasties', name: 'Roast potatoes', oven: [200, 70, 35], tolerance: 20, inLabel: 'Put the roast potato tin and fat in to heat', note: 'The time includes 10 minutes to heat the fat.',
     before: [prep('Peel and cut the potatoes', 15), boil('Parboil the potatoes', 15, 'Drain the potatoes and shake to rough them up', 30)],
     during: [{ label: 'Tip the potatoes into the hot fat', min: 10, from: 'start' }, { label: 'Turn the roast potatoes', min: 40, from: 'start' }] },
   { id: 'parsnips', name: 'Roast parsnips', oven: [200, 40, 20], tolerance: 20, before: [prep('Peel and cut the parsnips', 10)], during: [{ label: 'Turn the parsnips', min: 20, from: 'start' }] },

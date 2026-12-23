@@ -19,6 +19,10 @@ npm run build    # production build in dist/
 
 Any repository name works. On your phone, open the site and choose "Add to Home Screen".
 
+## Saving and printing
+
+Meals can be saved by name on the device, or to a `.json` file that can be imported on another one. **Print plan** on the Plan screen prints the food list, oven timeline and a tick list of steps.
+
 ## How the planner works
 
 - An oven never goes over 100% full and holds one temperature at a time. Temperatures convert between fan and conventional (20°C apart).

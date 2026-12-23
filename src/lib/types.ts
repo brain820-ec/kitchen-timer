@@ -85,6 +85,7 @@ export interface PlanEvent {
   detail?: string
   warn?: string
   itemId?: string
+  itemName?: string
   ovenId?: string
   /** If that event is already done, this one is under way and must not be delayed with the rest. */
   startedBy?: string

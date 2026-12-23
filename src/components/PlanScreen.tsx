@@ -1,6 +1,8 @@
 import { clock, duration, useNow } from '../lib/device'
 import { nextTime } from '../lib/session'
 import type { Meal, Plan } from '../lib/types'
+import { FoodTag } from './FoodTag'
+import { summary } from './MealScreen'
 import { Timeline } from './Timeline'
 
 export function PlanScreen({ meal, setMeal, plan, onStart, onMeal }: {
@@ -23,10 +25,16 @@ export function PlanScreen({ meal, setMeal, plan, onStart, onMeal }: {
       <header className="hero">
         <h1>Start at {clock(first)}</h1>
         <p>Eat at {meal.serveTime}{tomorrow ? ' tomorrow' : ' today'}. {duration(-plan.events[0].t)} from the first job to the table.</p>
+        <button className="small" onClick={() => window.print()}>Print plan</button>
       </header>
 
+      <section className="print-only">
+        <h2>Food</h2>
+        <ul className="print-food">{meal.items.map(i => <li key={i.id}><b>{i.name}</b> <small>{summary(i)}</small></li>)}</ul>
+      </section>
+
       {late > 1 && (
-        <div className="notice error">
+        <div className="notice error no-print">
           <p><b>Not enough time.</b> You needed to start {duration(late)} ago. The earliest you could eat is {clock(soonest)}.</p>
           <button className="small" onClick={() => setMeal({ ...meal, serveTime: clock(soonest) })}>Eat at {clock(soonest)}</button>
         </div>
@@ -45,8 +53,8 @@ export function PlanScreen({ meal, setMeal, plan, onStart, onMeal }: {
         <ol className="steps">
           {plan.events.map((e, i) => (
             <li key={e.id} className={e.kind}>
-              <time>{i && plan.events[i - 1].t === e.t ? '' : clock(serveAt + e.t * 60000)}</time>
-              <div><b>{e.title}</b>{e.detail && <small>{e.detail}</small>}{e.warn && <small className="warn">⚠ {e.warn}</small>}</div>
+              <time className={i && plan.events[i - 1].t === e.t ? 'repeat' : ''}>{clock(serveAt + e.t * 60000)}</time>
+              <div><FoodTag event={e} plan={plan} /><b>{e.title}</b>{e.detail && <small>{e.detail}</small>}{e.warn && <small className="warn">⚠ {e.warn}</small>}</div>
             </li>
           ))}
         </ol>

@@ -201,19 +201,21 @@ function buildEvents(items: Item[], placements: Placement[], ovens: Oven[], ring
       .flatMap(p => p.stages.map((s, i) => ({ ...s, itemId: p.itemId, own: i > 0 })))
       .sort((a, b) => a.start - b.start)
     let cur: number | null = null, lastEnd = -Infinity, n = 0
-    const add = (t: number, kind: 'temp' | 'off', title: string, startedBy?: string) => {
-      events.push({ id: `${o.id}:${kind}${n++}`, t, kind, title, ovenId: o.id, startedBy })
+    const add = (t: number, kind: 'temp' | 'off', title: string, detail?: string, startedBy?: string) => {
+      events.push({ id: `${o.id}:${kind}${n++}`, t, kind, title, detail, ovenId: o.id, startedBy })
       busy.push([t, t + 1])
     }
     for (const s of segs) {
+      const names = segs.filter(x => x.start === s.start && x.temp === s.temp).map(x => the(items.find(i => i.id === x.itemId)!.name))
+      const why = `For ${names.join(' and ')}.`
       if (cur !== null && s.start - lastEnd >= o.preheatMin + 20) {
         add(lastEnd, 'off', `Turn off ${theOven(o.name)}`)
         cur = null
       }
-      if (cur === null) add(s.start - o.preheatMin, 'temp', `Heat ${theOven(o.name)} to ${s.temp}°C`)
+      if (cur === null) add(s.start - o.preheatMin, 'temp', `Heat ${theOven(o.name)} to ${s.temp}°C`, why)
       else if (cur !== s.temp) {
         const t = s.own ? s.start : s.start - changeGap(cur, s.temp)
-        add(t, 'temp', `Turn ${theOven(o.name)} ${s.temp > cur ? 'up' : 'down'} to ${s.temp}°C`, s.own ? `${s.itemId}:in` : undefined)
+        add(t, 'temp', `Turn ${theOven(o.name)} ${s.temp > cur ? 'up' : 'down'} to ${s.temp}°C`, why, s.own ? `${s.itemId}:in` : undefined)
       }
       cur = s.temp
       lastEnd = Math.max(lastEnd, s.end)
@@ -268,7 +270,8 @@ function buildEvents(items: Item[], placements: Placement[], ovens: Oven[], ring
   }
 
   scheduleSteps(items, placements, rings, busy, events, notices)
-  return sortEvents(events)
+  const names = new Map(items.map(i => [i.id, i.name]))
+  return sortEvents(events.map(e => (e.itemId ? { ...e, itemName: names.get(e.itemId) } : e)))
 }
 
 /** Prep and hob steps, worked backwards from when each is needed, sliding earlier to avoid clashes. */
